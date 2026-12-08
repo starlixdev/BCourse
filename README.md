@@ -1,0 +1,96 @@
+# BCourse
+
+A boxing study guide that brings beginner techniques, coaching videos, and common mistakes into one place.
+
+BCourse organizes 39 chapters around a learning sequence: stance and footwork first, then punches, defenses, combinations, and more involved movement. Each chapter includes a short explanation, selected video segments, specific things to watch for, and technical errors to avoid.
+
+The interface and lesson notes are in **Brazilian Portuguese**. Most videos are in English.
+
+## Getting started
+
+[Download the project](https://github.com/starlixdev/BCourse/archive/refs/heads/main.zip) and extract it, or clone the repository:
+
+```sh
+git clone https://github.com/starlixdev/BCourse.git
+cd BCourse
+```
+
+The site is plain HTML, CSS, and JavaScript. There is no package installation or build step.
+
+Serve the repository folder with a local static server. If you have Python 3 installed:
+
+```sh
+python -m http.server 5187 --bind 127.0.0.1
+```
+
+Open **http://127.0.0.1:5187** in your browser. Stop the server with `Ctrl+C`.
+
+You can also open `index.html` directly to browse the chapters, but use a local server for embedded videos: YouTube may reject playback when the page does not provide [the required referrer information](https://developers.google.com/youtube/iframe_api_reference#onError).
+
+## Using the guide
+
+Start with the first chapter and use the sidebar or the previous/next controls to move through the material. On desktop, the sidebar can collapse into a narrow navigation rail.
+
+Each chapter follows the same structure:
+
+- **Introdução** explains the movement and its purpose.
+- **Vídeos do capítulo** provides coaching references with suggested segments.
+- **Preste atenção** gives short, observable technique cues.
+- **Evite estes erros** describes specific mistakes that can occur during the movement.
+
+Video links open at the selected starting time. The caption tells you which segment to study; playback does not automatically stop at its end. Some videos appear in several chapters because they teach more than one technique.
+
+Watch one explanation first, then use the alternatives to clarify a detail or compare demonstrations.
+
+## Learning sequence
+
+| Part | Topics |
+| --- | --- |
+| Foundations | Warm-up, stance, guard, basic shadowboxing, forward/backward steps, lateral steps, and distance |
+| Straight punches | Jab, catching the jab, head cover, rear straight, jab-cross, and double jab-cross |
+| Moving and defending | Jab with footwork, parries, body blocks, slips, ducks, circling, and pivots |
+| Curved punches | Lead and rear hooks, jab-cross-hook, rolls, and uppercuts |
+| Body punching | Lead and rear versions of straight punches, hooks, and uppercuts |
+| Practice | Guided shadowboxing, hand wraps, and heavy bag work |
+| Further study | Pendulum movement, overhands, shovel hooks, slip-to-pivot sequences, and longer combinations |
+
+Shadowboxing accompanies the earlier chapters using only movements already learned. Hand wraps and bag work are optional and can be introduced after straight punches with footwork; they do not require finishing every chapter.
+
+## Editing the content
+
+Chapter content lives in [`lessons.js`](lessons.js). Each entry contains:
+
+| Field | Purpose |
+| --- | --- |
+| `id` | Stable chapter identifier used in the URL |
+| `title` | Chapter name in the heading and sidebar |
+| `intro` | Short explanation of the technique |
+| `videos` | Video objects with `title`, `src`, and an optional `caption` |
+| `focus` | The “Preste atenção” list |
+| `mistakes` | The “Evite estes erros” list |
+| `draft` | Whether to display the provisional-content notice |
+
+Use a timestamped YouTube URL, such as `https://www.youtube.com/watch?v=VIDEO_ID&t=85s`, to select a starting point. Keep chapter IDs stable so existing links continue to work.
+
+The remaining files are:
+
+```text
+index.html                 Page structure
+app.js                     Navigation and video players
+style.css                  Site styles and sidebar
+study.css                  Chapter layout
+assets/logo.png            Site logo
+assets/favicon-gloves.svg  Browser tab icon
+```
+
+The site can be served by a static host with the repository root as its publishing directory.
+
+## Sources and limitations
+
+The learning sequence draws on the [Boxing Canada beginner coaching manual](https://boxingcanada.org/wp-content/uploads/2025/06/Instruction-Beginners-Reference-Manual-EN-2025.pdf) and the [England Boxing coaching handbook](https://www.englandboxing.org/wp-content/uploads/2026/02/EB_Boxing-Coaching-Handbook-Part-1_09_02_26.pdf). The chapter order is an editorial arrangement for this guide.
+
+Coaching videos are embedded from their original YouTube channels, including FightCamp, Tony Jeffries, MyBoxingCoach, Precision Striking, and others credited alongside each video. Video files are not included in this repository. Playback requires an internet connection and depends on each video's availability and embedding settings; an original-video link is provided as an alternative. Fonts are loaded from Google Fonts.
+
+Use the guide to study and review technique. A qualified coach should assess execution and introduce partner drills or contact training.
+
+To report a broken video link or a site problem, [open an issue](https://github.com/starlixdev/BCourse/issues).
