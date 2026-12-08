@@ -4,7 +4,7 @@ A boxing study guide that brings beginner techniques, coaching videos, and commo
 
 BCourse organizes 39 chapters around a learning sequence: stance and footwork first, then punches, defenses, combinations, and more involved movement. Each chapter includes a short explanation, selected video segments, specific things to watch for, and technical errors to avoid.
 
-The interface and lesson notes are in **Brazilian Portuguese**. Most videos are in English.
+The interface and all chapter notes are available in **Brazilian Portuguese (PT-BR)** and **English (EN)**. Most coaching videos are in English; the language switch changes the site text, not the video audio.
 
 ## Getting started
 
@@ -31,12 +31,14 @@ You can also open `index.html` directly to browse the chapters, but use a local 
 
 Start with the first chapter and use the sidebar or the previous/next controls to move through the material. On desktop, the sidebar can collapse into a narrow navigation rail.
 
+Click the **PT-BR / EN** text button to the left of the logo to switch languages. In the collapsed sidebar, it sits below the logo. The button shows the current language, and your selection is saved in the browser. Switching keeps the current chapter and does not restart the video. Brazilian Portuguese is the default.
+
 Each chapter follows the same structure:
 
-- **Introdução** explains the movement and its purpose.
-- **Vídeos do capítulo** provides coaching references with suggested segments.
-- **Preste atenção** gives short, observable technique cues.
-- **Evite estes erros** describes specific mistakes that can occur during the movement.
+- **Introduction** explains the movement and its purpose.
+- **Chapter videos** provides coaching references with suggested segments.
+- **Pay attention** gives short, observable technique cues.
+- **Avoid these mistakes** describes specific mistakes that can occur during the movement.
 
 Video links open at the selected starting time. The caption tells you which segment to study; playback does not automatically stop at its end. Some videos appear in several chapters because they teach more than one technique.
 
@@ -58,7 +60,7 @@ Shadowboxing accompanies the earlier chapters using only movements already learn
 
 ## Editing the content
 
-Chapter content lives in [`lessons.js`](lessons.js). Each entry contains:
+The original Portuguese chapter content lives in [`lessons.js`](lessons.js). Each entry contains:
 
 | Field | Purpose |
 | --- | --- |
@@ -66,17 +68,22 @@ Chapter content lives in [`lessons.js`](lessons.js). Each entry contains:
 | `title` | Chapter name in the heading and sidebar |
 | `intro` | Short explanation of the technique |
 | `videos` | Video objects with `title`, `src`, and an optional `caption` |
-| `focus` | The “Preste atenção” list |
-| `mistakes` | The “Evite estes erros” list |
+| `focus` | The “Pay attention” list |
+| `mistakes` | The “Avoid these mistakes” list |
 | `draft` | Whether to display the provisional-content notice |
 
 Use a timestamped YouTube URL, such as `https://www.youtube.com/watch?v=VIDEO_ID&t=85s`, to select a starting point. Keep chapter IDs stable so existing links continue to work.
+
+English chapter text is stored in [`lessons.en.js`](lessons.en.js), matched by the same IDs. That file also contains `englishVideoCaptions`, which maps the original captions to English. If you change a Portuguese caption, update its matching translation too. Shared interface labels and language selection logic live in [`i18n.js`](i18n.js). Both languages use the same video URLs and timestamps.
 
 The remaining files are:
 
 ```text
 index.html                 Page structure
 app.js                     Navigation and video players
+i18n.js                    Interface translations and language helpers
+lessons.js                 Portuguese chapters and shared video references
+lessons.en.js              English chapters and video captions
 style.css                  Site styles and sidebar
 study.css                  Chapter layout
 assets/logo.png            Site logo

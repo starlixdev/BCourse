@@ -4,11 +4,29 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem('bcourse-v1') || '{}') || {}; } catch { saved = {}; }
 if (typeof saved !== 'object' || Array.isArray(saved)) saved = {};
 // Keep legacy local data, but lesson content comes only from lessons.js.
-const state = {...saved,done:Array.isArray(saved.done)?saved.done.filter(id=>lessons.some(l=>l.id===id)):[],sidebarCollapsed:saved.sidebarCollapsed===true};
+const state = {...saved,done:Array.isArray(saved.done)?saved.done.filter(id=>lessons.some(l=>l.id===id)):[],sidebarCollapsed:saved.sidebarCollapsed===true,language:courseI18n.normalizeLanguage(saved.language)};
 let current = 0, toastTimer;
-function persist() {try {localStorage.setItem('bcourse-v1',JSON.stringify(state));return true;}catch{toast('Não foi possível salvar. Verifique o armazenamento do navegador.');return false;}}
+function t(key,values){return courseI18n.t(state.language,key,values);}
+function persist() {try {localStorage.setItem('bcourse-v1',JSON.stringify(state));return true;}catch{toast(t('storageFailed'));return false;}}
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
-function lesson(){return lessons[current];}
+function localizedLesson(index){return lessons[index]?courseI18n.localizeLesson(lessons[index],state.language):null;}
+function lesson(){return localizedLesson(current);}
+function applyLanguage(){
+  document.documentElement.lang=state.language;
+  for(const [attribute,target] of [['data-i18n','textContent'],['data-i18n-label','aria-label'],['data-i18n-content','content']]){
+    document.querySelectorAll('['+attribute+']').forEach(element=>{
+      const text=t(element.getAttribute(attribute));
+      if(target==='textContent')element.textContent=text;else element.setAttribute(target,text);
+    });
+  }
+  const button=$('language-toggle');button.textContent=state.language==='en'?'EN':'PT-BR';
+  button.lang=state.language;button.title=t('switchLanguage');button.setAttribute('aria-label',t('switchLanguage'));
+  $('brand-source').alt=t('logoDescription');
+}
+function setLanguage(language){
+  state.language=courseI18n.normalizeLanguage(language);
+  applyLanguage();persist();render({preserveVideos:true});syncSidebar();
+}
 function createCompletionIcon(){
   const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
   icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('class','nav-check');icon.setAttribute('aria-hidden','true');
@@ -17,16 +35,16 @@ function createCompletionIcon(){
 }
 function updateNav(){
   hideLessonTooltip();
-  $('lessons').replaceChildren(...lessons.map((item,index)=>{const button=document.createElement('button');button.className='nav-item'+(index===current?' active':'')+(state.done.includes(item.id)?' completed':'');button.setAttribute('aria-current',index===current?'page':'false');const title=item.title;button.setAttribute('aria-label',title+(state.done.includes(item.id)?' — concluída':''));button.dataset.lessonTitle=title;const mark=document.createElement('span');mark.className='nav-mark';mark.setAttribute('aria-hidden','true');if(state.done.includes(item.id))mark.append(createCompletionIcon());const text=document.createElement('span');text.className='nav-text';text.textContent=title.toLocaleUpperCase('pt-BR');button.append(mark,text);button.onclick=()=>navigate(index);button.onmouseenter=()=>showLessonTooltip(button);button.onmouseleave=hideLessonTooltip;button.onfocus=()=>showLessonTooltip(button);button.onblur=hideLessonTooltip;return button;}));
-  const percent=Math.round(state.done.length/lessons.length*100);$('percent').textContent=percent+'%';$('progress-fill').style.width=percent+'%';$('count').textContent=`${state.done.length} de ${lessons.length} capítulos concluídos`;
+  $('lessons').replaceChildren(...lessons.map((_,index)=>{const item=localizedLesson(index);const button=document.createElement('button');button.className='nav-item'+(index===current?' active':'')+(state.done.includes(item.id)?' completed':'');button.setAttribute('aria-current',index===current?'page':'false');const title=item.title;button.setAttribute('aria-label',title+(state.done.includes(item.id)?t('completed'):''));button.dataset.lessonTitle=title;const mark=document.createElement('span');mark.className='nav-mark';mark.setAttribute('aria-hidden','true');if(state.done.includes(item.id))mark.append(createCompletionIcon());const text=document.createElement('span');text.className='nav-text';text.textContent=title.toLocaleUpperCase(state.language);button.append(mark,text);button.onclick=()=>navigate(index);button.onmouseenter=()=>showLessonTooltip(button);button.onmouseleave=hideLessonTooltip;button.onfocus=()=>showLessonTooltip(button);button.onblur=hideLessonTooltip;return button;}));
+  const percent=Math.round(state.done.length/lessons.length*100);$('percent').textContent=percent+'%';$('progress-fill').style.width=percent+'%';$('count').textContent=t('completedCount',{done:state.done.length,total:lessons.length});
   scheduleRailRefresh();
 }
 function navigate(index){location.hash=lessons[index].id;closeMenu();if(index===current)render();else window.scrollTo({top:0,behavior:'instant'});}
 function renderLessonSteps(){
-  for(const [id,index,label] of [['previous',current-1,'Capítulo anterior'],['next',current+1,'Próximo capítulo']]){
-    const button=$(id),item=lessons[index];button.disabled=!item;
-    const caption=document.createElement('span');caption.className='step-label';caption.textContent=item?label:(id==='previous'?'Início do curso':'Fim do curso');
-    const title=document.createElement('strong');title.textContent=item?item.title:(id==='previous'?'Este é o primeiro capítulo':'Este é o último capítulo');
+  for(const [id,index,label] of [['previous',current-1,'previous'],['next',current+1,'next']]){
+    const button=$(id),item=localizedLesson(index);button.disabled=!item;
+    const caption=document.createElement('span');caption.className='step-label';caption.textContent=t(item?label:(id==='previous'?'courseStart':'courseEnd'));
+    const title=document.createElement('strong');title.textContent=item?item.title:t(id==='previous'?'firstChapter':'lastChapter');
     button.replaceChildren(caption,title);
   }
 }
@@ -35,14 +53,16 @@ function renderList(id,items,emptyMessage){
   list.replaceChildren(...values.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
   list.hidden=!values.length;$(id+'-empty').hidden=!!values.length;$(id+'-empty').textContent=emptyMessage;
 }
-function render(){
+function render(options={}){
   const hash=location.hash.slice(1);current=Math.max(0,lessons.findIndex(l=>l.id===hash));const item=lesson();
   $('lesson-title').textContent=item.title;document.title=item.title+' | B Course';$('intro-text').textContent=item.intro;
-  renderList('focus-list',item.focus,'Os pontos de atenção serão incluídos aqui.');
-  renderList('mistakes-list',item.mistakes,'Os erros a evitar serão incluídos aqui.');
+  renderList('focus-list',item.focus,t('emptyFocus'));
+  renderList('mistakes-list',item.mistakes,t('emptyMistakes'));
   $('content-draft').hidden=item.draft===false;
-  $('lesson-position').textContent='Capítulo '+(current+1)+' de '+lessons.length;
-  renderLessonSteps();updateNav();renderVideos();
+  $('lesson-position').textContent=t('chapterPosition',{current:current+1,total:lessons.length});
+  const navScroll=$('lessons').scrollTop;
+  renderLessonSteps();updateNav();renderVideos(options.preserveVideos===true);
+  if(options.preserveVideos)$('lessons').scrollTop=navScroll;
 }
 function videoSource(value){
   try{
@@ -70,20 +90,25 @@ function videoSource(value){
     return null;
   }catch{return null;}
 }
-function renderVideos(){
-  const item=lesson(),container=$('lesson-videos');container.replaceChildren();
+function renderVideos(preserve=false){
+  const item=lesson(),container=$('lesson-videos');
   const videos=Array.isArray(item.videos)?item.videos:[];
+  // Language changes update labels in place, retaining video playback and focus.
+  if(preserve&&videos.length&&container.children.length===videos.length){
+    videos.forEach((video,index)=>updateVideoText(container.children[index],video,index));return;
+  }
+  container.replaceChildren();
   if(!videos.length){
     const area=document.createElement('div');area.className='video-area';
     const empty=document.createElement('div');empty.className='video-empty';
-    const title=document.createElement('h3');title.textContent='Vídeos em preparação';
-    const description=document.createElement('p');description.textContent='Os vídeos desta aula serão disponibilizados aqui.';
+    const title=document.createElement('h3');title.textContent=t('videosPreparing');
+    const description=document.createElement('p');description.textContent=t('videosPreparingDescription');
     empty.append(title,description);area.append(empty);container.append(area);return;
   }
   videos.forEach((entry,index)=>{
     const video=entry&&typeof entry==='object'?entry:{};
     const figure=document.createElement('figure');figure.className='lesson-video';
-    const label=video.title||'Vídeo '+(index+1);
+    const label=video.title||t('video',{number:index+1});
     if(video.title||videos.length>1){const title=document.createElement('h3');title.textContent=label;figure.append(title);}
     const area=document.createElement('div');area.className='video-area has-video';
     const caption=document.createElement('figcaption');caption.className='video-caption';caption.textContent=video.caption||'';caption.hidden=!video.caption;
@@ -91,18 +116,29 @@ function renderVideos(){
     if(source){
       const media=document.createElement(source.type);media.src=source.url;
       if(source.type==='iframe'){media.title=item.title+' — '+label;media.allow='fullscreen; picture-in-picture; encrypted-media';media.allowFullscreen=true;media.loading='lazy';media.referrerPolicy='strict-origin-when-cross-origin';}
-      else{media.setAttribute('aria-label',item.title+' — '+label);media.controls=true;media.playsInline=true;media.preload='metadata';media.addEventListener('error',()=>{caption.hidden=false;caption.classList.add('video-failed');caption.textContent='Não foi possível carregar este vídeo. Tente atualizar a página.';});}
+      else{media.setAttribute('aria-label',item.title+' — '+label);media.controls=true;media.playsInline=true;media.preload='metadata';media.addEventListener('error',()=>{caption.hidden=false;caption.classList.add('video-failed');caption.textContent=t('videoFailed');});}
       area.append(media);
       if(source.type==='iframe'){
         const watch=document.createElement('a');watch.href=video.src;watch.target='_blank';watch.rel='noopener noreferrer';
-        watch.textContent=source.url.includes('youtube-nocookie.com')?'Abrir no YouTube':'Abrir no Vimeo';
+        watch.textContent=t(source.url.includes('youtube-nocookie.com')?'openYouTube':'openVimeo');
         if(video.caption)caption.append(document.createTextNode(' · '));caption.append(watch);caption.hidden=false;
       }
     }else{
-      area.classList.remove('has-video');const message=document.createElement('p');message.className='video-unavailable';message.textContent='Este vídeo ainda não está disponível.';area.append(message);
+      area.classList.remove('has-video');const message=document.createElement('p');message.className='video-unavailable';message.textContent=t('videoUnavailable');area.append(message);
     }
     figure.append(area,caption);container.append(figure);
   });
+}
+function updateVideoText(figure,video,index){
+  const label=video.title||t('video',{number:index+1});
+  const title=figure.querySelector('h3');if(title)title.textContent=label;
+  const media=figure.querySelector('iframe,video');
+  if(media){if(media.tagName==='IFRAME')media.title=lesson().title+' — '+label;else media.setAttribute('aria-label',lesson().title+' — '+label);}
+  const unavailable=figure.querySelector('.video-unavailable');if(unavailable)unavailable.textContent=t('videoUnavailable');
+  const caption=figure.querySelector('figcaption'),watch=caption.querySelector('a');
+  const failed=caption.classList.contains('video-failed');
+  caption.textContent=failed?t('videoFailed'):video.caption||'';caption.hidden=!caption.textContent&&!watch;
+  if(watch){watch.textContent=t(media.src.includes('youtube-nocookie.com')?'openYouTube':'openVimeo');if(video.caption)caption.append(document.createTextNode(' · '));caption.append(watch);}
 }
 $('previous').onclick=()=>{if(current>0)navigate(current-1);};$('next').onclick=()=>{if(current<lessons.length-1)navigate(current+1);};
 function closeMenu(){$('sidebar').classList.remove('open');$('scrim').classList.remove('visible');$('menu').setAttribute('aria-expanded','false');}
@@ -147,7 +183,7 @@ function syncSidebar(){
   const collapsed=state.sidebarCollapsed&&desktopSidebar.matches;
   document.body.classList.toggle('sidebar-collapsed',collapsed);
   $('sidebar-toggle').setAttribute('aria-expanded',String(!collapsed));
-  $('brand-toggle').setAttribute('aria-label',collapsed?'Expandir menu lateral':'B Course — abrir primeiro capítulo');
+  $('brand-toggle').setAttribute('aria-label',t(collapsed?'expandMenu':'openFirstChapter'));
   if(collapsed)$('brand-toggle').setAttribute('aria-expanded','false');else $('brand-toggle').removeAttribute('aria-expanded');
   hideLessonTooltip();
   scheduleRailRefresh();
@@ -185,8 +221,9 @@ $('sidebar-toggle').onclick=()=>setSidebarCollapsed(true);
 $('brand-toggle').onclick=()=>{if(state.sidebarCollapsed&&desktopSidebar.matches)setSidebarCollapsed(false);else navigate(0);};
 desktopSidebar.addEventListener('change',()=>{closeMenu();syncSidebar();});
 $('sidebar').addEventListener('scroll',hideLessonTooltip);window.addEventListener('resize',hideLessonTooltip);
-syncSidebar();
+applyLanguage();syncSidebar();
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('sidebar-ready')));
 $('menu').onclick=()=>{const open=$('sidebar').classList.toggle('open');$('scrim').classList.toggle('visible',open);$('menu').setAttribute('aria-expanded',String(open));};$('scrim').onclick=closeMenu;
+$('language-toggle').onclick=()=>setLanguage(state.language==='en'?'pt-BR':'en');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 window.addEventListener('hashchange',render);render();

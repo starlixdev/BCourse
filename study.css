@@ -1,4 +1,14 @@
 /* Lesson layout follows the supplied reference: gray title, introduction, wide video. */
+.sidebar-brand{position:relative;flex-shrink:0;height:155px;isolation:isolate}
+.language-toggle{position:absolute;left:10px;top:50%;z-index:2;transform:translateY(-50%);min-width:58px;min-height:36px;padding:8px 4px;border:0;border-radius:3px;background:transparent;color:#fff;font:600 12px/1.2 var(--body);letter-spacing:.3px}
+.language-toggle:hover{text-decoration:underline;text-underline-offset:4px;background:#ffffff0b}
+@media(min-width:761px){
+ .sidebar-collapsed .sidebar-brand{height:122px}
+ .sidebar-collapsed .language-toggle{left:7px;top:86px;transform:none}
+ .sidebar-ready .sidebar-brand{transition:height 260ms cubic-bezier(.22,1,.36,1)}
+}
+@media(max-width:760px){.sidebar-brand{height:140px}.language-toggle{left:4px;min-width:52px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.sidebar-ready .sidebar-brand{transition:none!important}}
 .app-shell{background:#fff;min-height:100dvh}
 .study{max-width:none;padding:0;margin:0}
 .study [hidden]{display:none!important}
