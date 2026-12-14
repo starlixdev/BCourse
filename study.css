@@ -1,4 +1,21 @@
 /* Lesson layout follows the supplied reference: gray title, introduction, wide video. */
+.course-switch{display:flex;gap:22px;padding:0 26px 14px;flex-shrink:0}
+.course-switch a{font:600 14px/1.5 var(--body);padding:5px 0;color:#fff0e9;text-decoration:none;text-underline-offset:5px}
+.course-switch a:hover,.course-switch a[aria-current="page"]{text-decoration:underline;color:#fff}
+.course-letter{display:none}
+.study .course-note{margin:0 0 30px;padding:0 0 22px;border-bottom:1px solid var(--line)}
+.study .course-note h2,.study .course-sources h2{font-size:19px;letter-spacing:-.3px;margin-bottom:10px}
+.study .course-note p,.study .course-sources p,.study .course-sources li{font-size:15px;line-height:1.7;color:#393833}
+.study .course-note p{margin:0}
+.study .course-sources{padding:20px 0 8px}
+.course-sources ul{padding-left:20px;margin:10px 0 0}
+.course-sources a{text-underline-offset:3px}
+@media(min-width:761px){
+ .sidebar-collapsed .course-switch{padding:0 8px 10px;gap:4px;justify-content:center}
+ .sidebar-collapsed .course-switch a{min-width:25px;text-align:center}
+ .sidebar-collapsed .course-name{display:none}
+ .sidebar-collapsed .course-letter{display:inline}
+}
 .sidebar-brand{position:relative;flex-shrink:0;height:155px;isolation:isolate}
 .language-toggle{position:absolute;left:10px;top:50%;z-index:2;transform:translateY(-50%);min-width:58px;min-height:36px;padding:8px 4px;border:0;border-radius:3px;background:transparent;color:#fff;font:600 12px/1.2 var(--body);letter-spacing:.3px}
 .language-toggle:hover{text-decoration:underline;text-underline-offset:4px;background:#ffffff0b}

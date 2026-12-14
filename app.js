@@ -1,12 +1,13 @@
 'use strict';
 const $ = id => document.getElementById(id);
+const courseId = document.body.dataset.course || 'boxing';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem('bcourse-v1') || '{}') || {}; } catch { saved = {}; }
 if (typeof saved !== 'object' || Array.isArray(saved)) saved = {};
 // Keep legacy local data, but lesson content comes only from lessons.js.
-const state = {...saved,done:Array.isArray(saved.done)?saved.done.filter(id=>lessons.some(l=>l.id===id)):[],sidebarCollapsed:saved.sidebarCollapsed===true,language:courseI18n.normalizeLanguage(saved.language)};
+const state = {...saved,done:Array.isArray(saved.done)?[...new Set(saved.done.filter(id=>typeof id==='string'))]:[],sidebarCollapsed:saved.sidebarCollapsed===true,language:courseI18n.normalizeLanguage(saved.language)};
 let current = 0, toastTimer;
-function t(key,values){return courseI18n.t(state.language,key,values);}
+function t(key,values){return courseI18n.t(state.language,key,values,courseId);}
 function persist() {try {localStorage.setItem('bcourse-v1',JSON.stringify(state));return true;}catch{toast(t('storageFailed'));return false;}}
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
 function localizedLesson(index){return lessons[index]?courseI18n.localizeLesson(lessons[index],state.language):null;}
@@ -36,7 +37,8 @@ function createCompletionIcon(){
 function updateNav(){
   hideLessonTooltip();
   $('lessons').replaceChildren(...lessons.map((_,index)=>{const item=localizedLesson(index);const button=document.createElement('button');button.className='nav-item'+(index===current?' active':'')+(state.done.includes(item.id)?' completed':'');button.setAttribute('aria-current',index===current?'page':'false');const title=item.title;button.setAttribute('aria-label',title+(state.done.includes(item.id)?t('completed'):''));button.dataset.lessonTitle=title;const mark=document.createElement('span');mark.className='nav-mark';mark.setAttribute('aria-hidden','true');if(state.done.includes(item.id))mark.append(createCompletionIcon());const text=document.createElement('span');text.className='nav-text';text.textContent=title.toLocaleUpperCase(state.language);button.append(mark,text);button.onclick=()=>navigate(index);button.onmouseenter=()=>showLessonTooltip(button);button.onmouseleave=hideLessonTooltip;button.onfocus=()=>showLessonTooltip(button);button.onblur=hideLessonTooltip;return button;}));
-  const percent=Math.round(state.done.length/lessons.length*100);$('percent').textContent=percent+'%';$('progress-fill').style.width=percent+'%';$('count').textContent=t('completedCount',{done:state.done.length,total:lessons.length});
+  const completed=lessons.filter(item=>state.done.includes(item.id)).length;
+  const percent=Math.round(completed/lessons.length*100);$('percent').textContent=percent+'%';$('progress-fill').style.width=percent+'%';$('count').textContent=t('completedCount',{done:completed,total:lessons.length});
   scheduleRailRefresh();
 }
 function navigate(index){location.hash=lessons[index].id;closeMenu();if(index===current)render();else window.scrollTo({top:0,behavior:'instant'});}

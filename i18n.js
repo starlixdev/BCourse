@@ -37,8 +37,34 @@ const courseI18n = (() => {
     }
   };
   function normalizeLanguage(value) { return value === 'en' ? 'en' : 'pt-BR'; }
-  function t(language, key, values = {}) {
-    return (messages[normalizeLanguage(language)][key] || key).replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+  const sharedMessages = {
+    'pt-BR': {
+      boxing: 'Boxe', flips: 'Mortais', courseNavigation: 'Áreas de estudo',
+      safetyTitle: 'Antes das rotações aéreas',
+      safetyText: 'Aprenda os fundamentos com professor de ginástica ou acrobacia. Rolamentos e progressões com giro precisam de orientação; mortal e trampolim exigem assistência e equipamento adequados. Assistir aos vídeos não comprova prontidão para tentar.',
+      sourcesTitle: 'Referências da sequência',
+      sourcesNote: 'Ordem de estudo organizada em 14/12/2026 a partir de orientações de ginástica e dos títulos e descrições dos vídeos. Não houve análise visual integral das aulas. Os vídeos são referências de terceiros, não uma avaliação individual.',
+      sourceSafety: 'USA Gymnastics — segurança e progressão de habilidades',
+      sourceProgression: 'Gymnastics Tools — pré-requisitos e progressões do mortal para frente',
+      sourceLanding: 'Head Over Heels — recursos de ensino e rolamentos',
+      mortalDescription: 'Preparatórios para estudar mortais: posições, saltos, aterrissagens e rolamentos, com trilhas para frente e para trás acompanhadas por professor.'
+    },
+    en: {
+      boxing: 'Boxing', flips: 'Flips', courseNavigation: 'Study areas',
+      safetyTitle: 'Before airborne rotations',
+      safetyText: 'Learn the fundamentals with a gymnastics or acrobatics coach. Rolls and rotational progressions need instruction; flips and trampoline work require appropriate assistance and equipment. Watching the videos does not establish readiness to attempt the skills.',
+      sourcesTitle: 'Sequence references',
+      sourcesNote: 'Study order organized on December 14, 2026 from gymnastics guidance and video titles and descriptions. The lessons have not been visually reviewed in full. Third-party references are not an individual assessment.',
+      sourceSafety: 'USA Gymnastics — safety and skill progressions',
+      sourceProgression: 'Gymnastics Tools — front tuck prerequisites and progressions',
+      sourceLanding: 'Head Over Heels — teaching resources and rolls',
+      mortalDescription: 'Preparatory study for flips: body shapes, jumps, landings and rolls, with coach-guided front and back tuck branches.'
+    }
+  };
+  function t(language, key, values = {}, course = 'boxing') {
+    const locale=normalizeLanguage(language);
+    if(course==='mortais'&&key==='description')key='mortalDescription';
+    return (sharedMessages[locale][key] || messages[locale][key] || key).replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
   }
   function localizeLesson(lesson, language) {
     if (normalizeLanguage(language) === 'pt-BR') return lesson;

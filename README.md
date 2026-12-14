@@ -1,10 +1,17 @@
 # BCourse
 
-A boxing study guide that brings beginner techniques, coaching videos, and common mistakes into one place.
+A study guide for boxing fundamentals, with a separate section for flip preparation. It brings explanations, coaching videos, and common mistakes into one place.
 
 BCourse organizes 39 chapters around a learning sequence: stance and footwork first, then punches, defenses, combinations, and more involved movement. Each chapter includes a short explanation, selected video segments, specific things to watch for, and technical errors to avoid.
 
 The interface and all chapter notes are available in **Brazilian Portuguese (PT-BR)** and **English (EN)**. Most coaching videos are in English; the language switch changes the site text, not the video audio.
+
+## Study areas
+
+- [Boxing](index.html): 39 chapters covering the boxing fundamentals.
+- [Flips](mortais.html): a separate preparatory study guide with eight chapters, from body shapes and floor preparation to coach-guided front and back tuck branches.
+
+Use the **Boxing / Flips** links below the logo to switch areas. Both pages support PT-BR and EN. The first six flip chapters cover shapes, tucked rocking, landings, jumps and rolls. The final two are alternative front/back branches, not a requirement to learn both. Rolls and aerial progressions need qualified instruction; the guide is not clearance to attempt a flip alone.
 
 ## Getting started
 
@@ -60,6 +67,9 @@ Shadowboxing accompanies the earlier chapters using only movements already learn
 
 ## Editing the content
 
+The flip page uses [`mortais-lessons.js`](mortais-lessons.js) and [`mortais.en.js`](mortais.en.js), with the same chapter schema as the boxing guide. It shares the layout, player and interface translations. Keep the `mortal-` prefix on flip chapter IDs to keep them distinct from boxing chapters. Saved chapter progress is counted for the active page without removing records from the other area.
+
+
 The original Portuguese chapter content lives in [`lessons.js`](lessons.js). Each entry contains:
 
 | Field | Purpose |
@@ -79,7 +89,10 @@ English chapter text is stored in [`lessons.en.js`](lessons.en.js), matched by t
 The remaining files are:
 
 ```text
-index.html                 Page structure
+index.html                 Boxing page
+mortais.html               Flip preparation page
+mortais-lessons.js         Portuguese flip chapters and video references
+mortais.en.js              English flip chapters and captions
 app.js                     Navigation and video players
 i18n.js                    Interface translations and language helpers
 lessons.js                 Portuguese chapters and shared video references
@@ -93,6 +106,9 @@ assets/favicon-gloves.svg  Browser tab icon
 The site can be served by a static host with the repository root as its publishing directory.
 
 ## Sources and limitations
+
+Flip preparation references are linked on the flip page, including [USA Gymnastics safety guidance](https://members.usagym.org/pages/memclub/pdfs/safety_athletes.pdf), [Gymnastics Tools](https://members.gymnasticstools.com/learn/front-tuck) and [Head Over Heels](https://headoverheelsgymnastics.co.uk/teachers-resources/). The selection was checked through source text, video titles and descriptions; the videos have not been visually reviewed in full. Apparatus and assisted demonstrations are for study with a coach, not home setups to copy.
+
 
 The learning sequence draws on the [Boxing Canada beginner coaching manual](https://boxingcanada.org/wp-content/uploads/2025/06/Instruction-Beginners-Reference-Manual-EN-2025.pdf) and the [England Boxing coaching handbook](https://www.englandboxing.org/wp-content/uploads/2026/02/EB_Boxing-Coaching-Handbook-Part-1_09_02_26.pdf). The chapter order is an editorial arrangement for this guide.
 
